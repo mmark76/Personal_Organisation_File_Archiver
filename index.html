@@ -592,9 +592,10 @@
     </div>
   </div>
 
-  <section id="privacyNotice" class="privacy-notice" role="region" aria-labelledby="analyticsConsentTitle" hidden>
-    <div class="privacy-content">
-      <strong id="analyticsConsentTitle">Cookie-less analytics</strong>
+  <section id="privacyNotice" class="privacy-notice" data-analytics-expanded="false" role="region" aria-labelledby="analyticsConsentTitle" hidden>
+    <button type="button" id="analyticsNoticeDetailsButton" class="analytics-notice-details" aria-controls="analyticsNoticeCopy" aria-expanded="false">Analytics information</button>
+    <div id="analyticsNoticeCopy" class="privacy-content">
+      <strong id="analyticsConsentTitle" tabindex="-1">Cookie-less analytics</strong>
       <p>No analytics cookies are used. Only aggregate visit counts by hour, domain, and country are recorded for the administrator's understanding of traffic, not for any other purpose. No files, folders, paths, app actions, or identifying information are collected. <a href="PRIVACY.md">Privacy details</a></p>
     </div>
 
