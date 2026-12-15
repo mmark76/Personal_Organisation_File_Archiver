@@ -22,15 +22,26 @@ window.AppPrivacyNotice = (() => {
     return document.getElementById("privacyNotice");
   }
 
+  function setExpanded(notice, expanded) {
+    notice.dataset.analyticsExpanded = String(expanded);
+    document.getElementById("analyticsNoticeDetailsButton")?.setAttribute("aria-expanded", String(expanded));
+  }
+
   function showNoticeIfNeeded() {
     const notice = getNotice();
-    if (notice) notice.hidden = wasDismissed();
+    if (!notice) return;
+    notice.hidden = wasDismissed();
+    document.getElementById("analyticsNoticeDetailsButton")?.addEventListener("click", () => {
+      setExpanded(notice, true);
+      document.getElementById("analyticsConsentTitle")?.focus({ preventScroll: true });
+    });
   }
 
   function showNotice() {
     const notice = getNotice();
     if (!notice) return;
     notice.hidden = false;
+    setExpanded(notice, true);
     document.getElementById("closeAnalyticsNoticeButton")?.focus();
   }
 
