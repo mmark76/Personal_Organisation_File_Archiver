@@ -1,0 +1,32 @@
+import { mkdir } from "node:fs/promises";
+import assert from "node:assert/strict";
+const { chromium }=await import(process.env.PLAYWRIGHT_MODULE||"playwright");
+const base=process.env.TEST_BASE_URL||"http://127.0.0.1:5189";
+const browser=await chromium.launch({headless:true});
+const output=new URL("../assets/images/landing/",import.meta.url);
+await mkdir(output,{recursive:true});
+try {
+  const page=await browser.newPage({viewport:{width:980,height:720},deviceScaleFactor:1});
+  await page.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort());
+  await page.goto(base+"/app.html");
+  assert(await page.locator("#mainChoiceScreen").isVisible());
+  if(await page.locator("#privacyNotice").isVisible())await page.locator("#closeAnalyticsNoticeButton").click();
+  await page.screenshot({path:new URL("dashboard.png",output).pathname.replace(/^\/(\w:)/,"$1"),animations:"disabled"});
+  await page.locator("#openFolderTreeModeButton").click();await page.locator("#loadExampleTreeButton").click();
+  assert(await page.locator("#folderTreeScreen").isVisible());
+  await page.getByRole("button",{name:"Default Memory-Based Template",exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector("#treeContainer").textContent.includes("PROFILE"));
+  await page.locator("#treeContainer").evaluate(el=>el.scrollIntoView({block:"start"}));
+  await page.screenshot({path:new URL("folder-tree.png",output).pathname.replace(/^\/(\w:)/,"$1"),animations:"disabled"});
+  await page.locator("#folderTreeScreen .back-to-main-button").click();
+  await page.locator("#openArchiveModeButton").click();
+  const data=await page.evaluate(()=>window.FolderTreeTemplates.buildTemplateData("default-example"));
+  assert(data);
+  page.on("dialog",dialog=>dialog.accept());
+  await page.locator("#archiveTreeImportInput").setInputFiles({name:"example-tree.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))});
+  await page.locator("#archiveFileInput").setInputFiles({name:"project-report.txt",mimeType:"text/plain",buffer:Buffer.from("Synthetic example only.")});
+  await page.waitForFunction(()=>document.querySelector("#advisorSuggestionBox").textContent.includes("professional")||document.querySelector("#advisorSuggestionBox").textContent.includes("PROFESSIONAL"));
+  await page.locator("#fileStatusBox").evaluate(el=>el.scrollIntoView({block:"start"}));
+  await page.screenshot({path:new URL("archive-advisor.png",output).pathname.replace(/^\/(\w:)/,"$1"),animations:"disabled"});
+  console.log("Captured three authentic screenshots with an isolated synthetic example; no disk archive action.");
+}finally{await browser.close();}

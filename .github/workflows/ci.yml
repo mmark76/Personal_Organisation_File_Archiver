@@ -61,6 +61,7 @@ jobs:
           curl --fail --silent --show-error \
             http://127.0.0.1:4173/tests/archive-core-tests.html > /dev/null
           node tests/run-browser-tests.mjs
+          node tests/landing-browser-check.mjs
 
       - name: Show local server log on failure
         if: failure()
