@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 
 const baseUrl = (process.env.TEST_BASE_URL || "http://127.0.0.1:4173").replace(/\/$/, "");
 const testUrl = `${baseUrl}/tests/archive-core-tests.html`;
-const appUrl = `${baseUrl}/index.html`;
+const appUrl = `${baseUrl}/app.html`;
 const browser = await chromium.launch({ headless: true });
 
 async function runCoreBrowserTests() {

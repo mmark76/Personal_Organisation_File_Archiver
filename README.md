@@ -111,7 +111,7 @@ The visible app interface is English-only.
 
 ## How to Run
 
-For ordinary browser use, open `index.html` in a modern browser. For reliable local development and the Everything integration, serve the repository over localhost:
+For ordinary browser use, open the landing page `index.html` and select Open Organize Your PC, or open `app.html` directly in a modern browser. For reliable local development and the Everything integration, serve the repository over localhost:
 
 ```powershell
 python -m http.server 4173
